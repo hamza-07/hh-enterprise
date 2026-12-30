@@ -1,0 +1,101 @@
+/* Scroll-driven 3D scenes. The section is tall; the stage inside it stays pinned while you scroll. */
+.story { position: relative; height: calc(var(--len, 400) * 1vh); }
+.story-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+/* The sticky header sits in the page flow above the hero. Without this the whole stage starts one
+   header lower at the top of the page (board cut off at the bottom, carton low), then jumps up into
+   place once the header height has been scrolled. Sliding the hero under the header makes the first
+   screen identical to the pinned one. */
+.story--hero { margin-top: calc(-1 * var(--header-h)); }
+
+/* The board frame sits on the right; .story--flip puts it on the left. Measured by ScrollScene. */
+.story-board {
+  container-type: inline-size;
+  position: absolute; top: calc(72px + 5vh); bottom: 7vh;
+  right: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter));
+  width: min(44%, 600px); border-radius: 6px; box-shadow: var(--shadow);
+  background:
+    repeating-linear-gradient(90deg, rgba(70, 40, 10, 0.07) 0 3px, rgba(255, 255, 255, 0.05) 3px 6px),
+    linear-gradient(160deg, var(--stage), var(--stage-2));
+}
+.story-board::before { content: ""; position: absolute; inset: 5cqw; border: 1.5px dashed color-mix(in srgb, var(--stage-ink) 38%, transparent); border-radius: 2px; }
+.story--flip .story-board { right: auto; left: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter)); }
+
+/* Alternate scenes sit on a blueprint-ish ink board instead of kraft. */
+.story--ink .story-board {
+  background:
+    linear-gradient(color-mix(in srgb, var(--board-ink-line) 9%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, color-mix(in srgb, var(--board-ink-line) 9%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, var(--board-ink), var(--board-ink-2));
+}
+.story--ink .story-board::before { border-color: color-mix(in srgb, var(--board-ink-line) 45%, transparent); }
+.story--ink .crop { border-color: var(--board-ink-line); }
+
+.story-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.story-canvas canvas { display: block; }
+.story-fallback { position: absolute; top: calc(72px + 5vh); bottom: 7vh; right: calc(max(0px, (100% - var(--wrap)) / 2) + var(--gutter)); width: min(44%, 600px); }
+.story-fallback .stage { height: 100%; aspect-ratio: auto; box-shadow: none; background: none; }
+.story-fallback .stage::before { display: none; }
+
+.story-copy { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.story-wrap { position: relative; height: 100%; }
+.beat { position: absolute; left: var(--gutter); top: calc(50% + 36px); translate: 0 -50%; width: min(35rem, 43%); opacity: 0; will-change: transform, opacity; }
+.story--flip .beat { left: auto; right: var(--gutter); }
+.beat--first { opacity: 1; }
+.beat h1, .beat h2 { margin-bottom: 20px; }
+.beat h2 { font-size: clamp(2rem, 1rem + 3.4vw, 3.4rem); font-stretch: 112%; }
+.beat .hero-lead { margin-bottom: 26px; }
+.beat .kicker { display: inline-block; font: 700 0.95rem/1 var(--font-display); color: var(--kraft); margin-bottom: 14px; }
+/* Centred at the bottom of the board frame, inside the dashed fold line. */
+.story-hint { position: absolute; left: 50%; bottom: 7cqw; translate: -50% 0; margin: 0; white-space: nowrap; font: 600 0.88rem/1.2 var(--font-body); color: var(--stage-ink); opacity: 0.9; display: flex; align-items: center; gap: 10px; }
+.story-hint::after { content: ""; width: 2px; height: 22px; background: linear-gradient(var(--stage-ink), transparent); animation: hint 1.8s ease-in-out infinite; }
+@keyframes hint { 0%, 100% { transform: scaleY(0.4); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } }
+
+/* Labels the 3D scene pins to points in the model. */
+.scene-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.scene-label {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
+  font: 700 0.88rem/1 var(--font-display); color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 12px;
+  translate: 12px -50%; box-shadow: var(--shadow);
+}
+.scene-label::before { content: ""; position: absolute; right: 100%; top: 50%; width: 12px; height: 1.5px; background: var(--ink); }
+.scene-label[data-side="left"] { translate: calc(-100% - 12px) -50%; }
+.scene-label[data-side="left"]::before { right: auto; left: 100%; }
+
+@media (max-width: 900px) {
+  .story-board, .story--flip .story-board { left: var(--gutter); right: var(--gutter); width: auto; top: calc(72px + 2vh); bottom: auto; height: 44vh; }
+  .story-fallback { left: var(--gutter); right: var(--gutter); width: auto; top: calc(72px + 2vh); bottom: auto; height: 44vh; }
+  .beat, .story--flip .beat { top: auto; translate: none; left: var(--gutter); right: auto; bottom: 4vh; width: calc(100% - 2 * var(--gutter)); }
+  .beat h1 { font-size: clamp(1.9rem, 1rem + 5vw, 2.6rem); margin-bottom: 14px; }
+  .beat h2 { font-size: clamp(1.6rem, 1rem + 4vw, 2.3rem); margin-bottom: 12px; }
+  .beat .hero-lead { font-size: 1rem; margin-bottom: 16px; line-height: 1.55; }
+  .beat .kicker { margin-bottom: 8px; }
+  .beat--first .hero-urdu { display: none; }
+  .story-hint { display: none; }
+  .scene-label { font-size: 0.78rem; padding: 5px 9px; }
+}
+@media (max-width: 900px) {
+  /* The opening beat is the tallest (heading, lead, two buttons): give it room below the frame. */
+  .story--hero .story-board, .story--hero .story-fallback { height: 40vh; }
+}
+/* Short desktop screens (e.g. 1366 x 650): keep the opening beat inside the space under the header. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .beat--first h1 { font-size: clamp(2rem, 1rem + 3vw, 3.1rem); margin-bottom: 14px; }
+  .beat--first .hero-lead { margin-bottom: 18px; font-size: 1.08rem; }
+  .beat--first .hero-urdu { margin-top: 16px; padding-top: 10px; font-size: 1.25rem; line-height: 1.9; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  .story-board, .story-fallback { height: 38vh; }
+  .beat .hero-lead { font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-hint::after { animation: none; }
+}
+
+/* Static version of a scroll scene (no WebGL or reduced motion). */
+.scene-static-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(20px, 3vw, 36px); }
+.scene-static-item { border-top: 2px solid var(--ink); padding-top: 18px; }
+.scene-static-item h2 { font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem); margin-bottom: 10px; }
+.scene-static-item .hero-lead { font-size: 1rem; }
+.scene-static-item .kicker { display: block; font: 700 0.9rem var(--font-display); color: var(--kraft); margin-bottom: 8px; }

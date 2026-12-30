@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local secrets (commit .env.example, never these)
+.env
+.env.local
+.env.*.local
+
+# Local tooling, test output and logs
+.claude/
+.playwright-mcp/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
